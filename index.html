@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX Master Specification v1.0</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #080c14;
+    --surface: #0d1420;
+    --surface2: #111927;
+    --border: #1e2d42;
+    --accent: #3b82f6;
+    --accent2: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --dim: #94a3b8;
+    --gold: #f59e0b;
+    --green: #22c55e;
+    --sidebar-w: 280px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.7;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 56px;
+    background: rgba(8,12,20,0.95);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    gap: 16px;
+  }
+  .topbar-logo {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    background: linear-gradient(135deg, #3b82f6, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    flex-shrink: 0;
+  }
+  .topbar-sep { color: var(--border); margin: 0 4px; }
+  .topbar-title { color: var(--muted); font-size: 13px; flex: 1; }
+  .topbar-badge {
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    color: #3b82f6;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+  .menu-btn {
+    display: none;
+    background: none;
+    border: none;
+    color: var(--dim);
+    cursor: pointer;
+    padding: 4px;
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    top: 56px; left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 90;
+    padding: 16px 0;
+    transition: transform 0.25s ease;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 16px 20px 6px;
+  }
+  .nav-item {
+    display: block;
+    padding: 8px 20px;
+    font-size: 13px;
+    color: var(--dim);
+    text-decoration: none;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+  .nav-item.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(59,130,246,0.08);
+  }
+  .nav-item .sec-num {
+    font-size: 10px;
+    color: var(--muted);
+    display: block;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 2px;
+  }
+
+  /* MAIN */
+  .main {
+    margin-left: var(--sidebar-w);
+    margin-top: 56px;
+    padding: 48px 48px 120px;
+    max-width: 900px;
+  }
+
+  /* SECTIONS */
+  .section {
+    margin-bottom: 80px;
+    scroll-margin-top: 80px;
+  }
+
+  .section-header {
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-number {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .section-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .section-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  h3 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin: 32px 0 12px;
+  }
+
+  p { color: var(--dim); font-size: 15px; margin-bottom: 12px; }
+
+  .highlight-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    font-size: 15px;
+    color: var(--dim);
+  }
+  .highlight-box.gold { border-left-color: var(--gold); }
+  .highlight-box.green { border-left-color: var(--green); }
+
+  .transform-box {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: center;
+    margin: 24px 0;
+  }
+  .transform-old, .transform-new {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .transform-old { opacity: 0.5; }
+  .transform-new { border-color: rgba(59,130,246,0.4); }
+  .transform-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .transform-value { font-size: 15px; font-weight: 600; color: var(--text); }
+  .transform-arrow { font-size: 20px; color: var(--accent); text-align: center; }
+
+  /* TRIP CARDS */
+  .trip-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .trip-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    transition: border-color 0.2s;
+  }
+  .trip-card:hover { border-color: rgba(59,130,246,0.4); }
+  .trip-route {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .trip-airline {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .trip-points {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .trip-value {
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  /* PROGRESS DEMO */
+  .progress-demo {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+  }
+  .progress-trip-name { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .progress-sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+  .progress-bar-track {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #3b82f6, #22c55e);
+  }
+  .progress-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+  .progress-pct { font-weight: 700; color: var(--green); }
+  .progress-gap { color: var(--muted); }
+
+  /* UI STATES */
+  .states-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .state-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .state-pct { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+  .state-label { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+  .state-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin: 0 auto;
+  }
+
+  /* DATA MODEL */
+  .schema-block {
+    background: #0a0f1a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1.8;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+  .schema-block .key { color: #60a5fa; }
+  .schema-block .type { color: #a78bfa; }
+  .schema-block .comment { color: #475569; }
+  .schema-block .str { color: #34d399; }
+
+  /* ALGORITHM */
+  .algo-step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    align-items: flex-start;
+  }
+  .algo-num {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+  .algo-content { flex: 1; }
+  .algo-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .algo-desc { font-size: 13px; color: var(--muted); }
+
+  /* SCREENS */
+  .screens-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .screen-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .screen-num { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--accent); text-transform: uppercase; margin-bottom: 8px; }
+  .screen-name { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 12px; }
+  .screen-item { font-size: 12px; color: var(--muted); padding: 4px 0; border-bottom: 1px solid var(--border); }
+  .screen-item:last-child { border-bottom: none; }
+
+  /* VIRAL */
+  .viral-card {
+    background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(245,158,11,0.1));
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 20px 0;
+    text-align: center;
+  }
+  .viral-card .big { font-size: 20px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+  .viral-card .sub { font-size: 13px; color: var(--muted); }
+
+  /* HERO */
+  .hero {
+    padding: 64px 0 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 64px;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .hero-title {
+    font-size: 48px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    background: linear-gradient(135deg, #e2e8f0 30%, #64748b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+  .hero-sub { font-size: 17px; color: var(--muted); max-width: 600px; }
+  .hero-badges { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+  .hero-badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .hero-badge span { color: var(--accent); font-weight: 700; }
+
+  /* TOC */
+  .toc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 16px 0;
+  }
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .toc-item:hover { border-color: rgba(59,130,246,0.4); background: rgba(59,130,246,0.05); }
+  .toc-num { font-size: 11px; font-weight: 700; color: var(--accent); width: 28px; flex-shrink: 0; }
+  .toc-name { font-size: 13px; color: var(--dim); }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; padding: 24px 20px 80px; }
+    .menu-btn { display: block; }
+    .hero-title { font-size: 32px; }
+    .trip-grid { grid-template-columns: 1fr; }
+    .states-row { grid-template-columns: repeat(2, 1fr); }
+    .screens-grid { grid-template-columns: 1fr; }
+    .toc-grid { grid-template-columns: 1fr; }
+    .transform-box { grid-template-columns: 1fr; }
+    .transform-arrow { transform: rotate(90deg); }
+  }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 80;
+  }
+  .overlay.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+  <div class="topbar-logo">APEX</div>
+  <div class="topbar-sep">|</div>
+  <div class="topbar-title">Master Specification v1.0</div>
+  <div class="topbar-badge">LIVING DOC</div>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="nav-group-label">Overview</div>
+  <a class="nav-item active" onclick="scrollTo('overview')">
+    <span class="sec-num">OVERVIEW</span>
+    Introduction & Vision
+  </a>
+  <a class="nav-item" onclick="scrollTo('toc')">
+    <span class="sec-num">INDEX</span>
+    Table of Contents
+  </a>
+
+  <div class="nav-group-label">Core Architecture</div>
+  <a class="nav-item" onclick="scrollTo('s1')">
+    <span class="sec-num">§ 1–12</span>
+    Core Architecture
+  </a>
+  <a class="nav-item" onclick="scrollTo('s16')">
+    <span class="sec-num">§ 16</span>
+    Glossary
+  </a>
+  <a class="nav-item" onclick="scrollTo('s21')">
+    <span class="sec-num">§ 21</span>
+    Elite Onboarding
+  </a>
+  <a class="nav-item" onclick="scrollTo('s22')">
+    <span class="sec-num">§ 22</span>
+    Data Acquisition
+  </a>
+
+  <div class="nav-group-label">Intelligence Layer</div>
+  <a class="nav-item" onclick="scrollTo('s23')">
+    <span class="sec-num">§ 23</span>
+    Network Flywheel
+  </a>
+  <a class="nav-item" onclick="scrollTo('s24')">
+    <span class="sec-num">§ 24</span>
+    Trust & Security
+  </a>
+  <a class="nav-item" onclick="scrollTo('s25')">
+    <span class="sec-num">§ 25</span>
+    Revenue Architecture
+  </a>
+  <a class="nav-item" onclick="scrollTo('s26')">
+    <span class="sec-num">§ 26</span>
+    Zero-Knowledge & Compliance
+  </a>
+  <a class="nav-item" onclick="scrollTo('s27')">
+    <span class="sec-num">§ 27</span>
+    AI Intelligence Engine
+  </a>
+
+  <div class="nav-group-label">Dream Layer</div>
+  <a class="nav-item" onclick="scrollTo('s29')">
+    <span class="sec-num">§ 29</span>
+    Dream Trip Library
+  </a>
+  <a class="nav-item" onclick="scrollTo('s29prd')">
+    <span class="sec-num">§ 29 PRD</span>
+    Engineering Spec
+  </a>
+  <a class="nav-item" onclick="scrollTo('s30')">
+    <span class="sec-num">§ 30</span>
+    Travel Wealth Score ↗ Coming
+  </a>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- HERO -->
+  <div class="hero" id="overview">
+    <div class="hero-eyebrow">Confidential — Internal Use Only</div>
+    <div class="hero-title">APEX Master<br>Specification</div>
+    <div class="hero-sub">Travel Wealth Management Network. The intelligence layer above every fragmented reward ecosystem. Bloomberg Terminal for travel rewards.</div>
+    <div class="hero-badges">
+      <div class="hero-badge">Version <span>1.0</span></div>
+      <div class="hero-badge">Sections <span>27+</span></div>
+      <div class="hero-badge">Authors <span>SS + Friday</span></div>
+      <div class="hero-badge">Last updated <span>Mar 10, 2026</span></div>
+      <div class="hero-badge">Device <span>Mobile-First</span></div>
+    </div>
+  </div>
+
+  <!-- TOC -->
+  <div class="section" id="toc">
+    <div class="section-header">
+      <div class="section-number">Index</div>
+      <div class="section-title">Table of Contents</div>
+    </div>
+    <div class="toc-grid">
+      <a class="toc-item" onclick="scrollTo('s1')"><span class="toc-num">§1–12</span><span class="toc-name">Core Architecture</span></a>
+      <a class="toc-item" onclick="scrollTo('s16')"><span class="toc-num">§16</span><span class="toc-name">Glossary (18 Terms)</span></a>
+      <a class="toc-item" onclick="scrollTo('s21')"><span class="toc-num">§21</span><span class="toc-name">Elite Onboarding</span></a>
+      <a class="toc-item" onclick="scrollTo('s22')"><span class="toc-num">§22</span><span class="toc-name">Data Acquisition Strategy</span></a>
+      <a class="toc-item" onclick="scrollTo('s23')"><span class="toc-num">§23</span><span class="toc-name">Network Flywheel</span></a>
+      <a class="toc-item" onclick="scrollTo('s24')"><span class="toc-num">§24</span><span class="toc-name">Trust & Security Architecture</span></a>
+      <a class="toc-item" onclick="scrollTo('s25')"><span class="toc-num">§25</span><span class="toc-name">Revenue Architecture</span></a>
+      <a class="toc-item" onclick="scrollTo('s26')"><span class="toc-num">§26</span><span class="toc-name">Zero-Knowledge & Compliance</span></a>
+      <a class="toc-item" onclick="scrollTo('s27')"><span class="toc-num">§27</span><span class="toc-name">AI Intelligence Engine</span></a>
+      <a class="toc-item" onclick="scrollTo('s29')"><span class="toc-num">§29</span><span class="toc-name">Dream Trip Intelligence Library</span></a>
+      <a class="toc-item" onclick="scrollTo('s29prd')"><span class="toc-num">§29P</span><span class="toc-name">Dream Trip — Full PRD</span></a>
+      <a class="toc-item" onclick="scrollTo('s30')"><span class="toc-num">§30</span><span class="toc-name">Travel Wealth Score ↗</span></a>
+    </div>
+  </div>
+
+  <!-- S1-12 -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <div class="section-number">§ 1 – 12</div>
+      <div class="section-title">Core Architecture</div>
+      <div class="section-meta">Locked — Foundation</div>
+    </div>
+    <div class="highlight-box">
+      <strong style="color:var(--text)">What APEX is:</strong><br>
+      Travel Wealth Management Network. Not a card issuer — the intelligence layer above all fragmented reward ecosystems. APEX owns the network rails (Visa/Mastercard tier). The benchmark: Bilt Rewards ($10.75B valuation on one vertical). APEX targets all travel verticals.
+    </div>
+    <h3>Core Product Features</h3>
+    <div class="trip-grid">
+      <div class="trip-card">
+        <div class="trip-route">Travel Wealth Portfolio</div>
+        <div class="trip-airline">All points → one ₹ number + trips unlocked</div>
+      </div>
+      <div class="trip-card">
+        <div class="trip-route">Shadow Earn</div>
+        <div class="trip-airline">Shows exactly what you lost by using the wrong card</div>
+      </div>
+      <div class="trip-card">
+        <div class="trip-route">Spend Optimizer</div>
+        <div class="trip-airline">Routes every transaction to the best card automatically</div>
+      </div>
+      <div class="trip-card">
+        <div class="trip-route">Expiry Watch</div>
+        <div class="trip-airline">Never lose points again. Auto-alerts before expiry.</div>
+      </div>
+    </div>
+    <div class="highlight-box gold">
+      <strong style="color:var(--text)">Network pivot (locked Mar 9, 2026):</strong> APEX is not a card issuer. APEX owns the rails — Visa/Mastercard network model. Build the infrastructure first, open to partners once leverage is established.
+    </div>
+  </div>
+
+  <!-- S16 -->
+  <div class="section" id="s16">
+    <div class="section-header">
+      <div class="section-number">§ 16</div>
+      <div class="section-title">Glossary</div>
+      <div class="section-meta">18 Terms Defined</div>
+    </div>
+    <p>18 core terms defined and locked — including: Travel Wealth, Shadow Earn, Spend Optimizer, Dream Trip, Funded %, Expiry Watch, APEX Shield, Bucket Mapping, Normalisation Layer, Sweet Spot, Program Tag, CMS, Earn Path, Redemption Window, Aspirational Anchor, Viral Moment, Rail, Flywheel.</p>
+    <div class="highlight-box">Full glossary available in Notion source document.</div>
+  </div>
+
+  <!-- S21 -->
+  <div class="section" id="s21">
+    <div class="section-header">
+      <div class="section-number">§ 21</div>
+      <div class="section-title">Elite Onboarding</div>
+      <div class="section-meta">Psychological filter + waitlist + exclusivity mechanic</div>
+    </div>
+    <div class="highlight-box">
+      APEX doesn't let everyone in. The onboarding flow is a psychological filter — creating scarcity, exclusivity, and desire before the user even sees the product. Waitlist → Invite → Activation.
+    </div>
+    <h3>3-Step CRED-Style Flow (Built)</h3>
+    <div class="trip-grid">
+      <div class="trip-card"><div class="trip-route">Step 1</div><div class="trip-airline">Card Activation — Connect your first card</div></div>
+      <div class="trip-card"><div class="trip-route">Step 2</div><div class="trip-airline">APEX Vault — Secure email capture</div></div>
+      <div class="trip-card"><div class="trip-route">Step 3</div><div class="trip-airline">Card Stack — Your full portfolio revealed</div></div>
+    </div>
+  </div>
+
+  <!-- S22 -->
+  <div class="section" id="s22">
+    <div class="section-header">
+      <div class="section-number">§ 22</div>
+      <div class="section-title">Data Acquisition Strategy</div>
+      <div class="section-meta">Zero-friction input — locked Mar 9, 2026</div>
+    </div>
+    <h3>Three Input Modes</h3>
+    <div class="algo-step">
+      <div class="algo-num">1</div>
+      <div class="algo-content">
+        <div class="algo-title">Screenshot Upload (Primary)</div>
+        <div class="algo-desc">User sends CRED/MakeMyTrip screengrab. APEX reads it via OCR. Zero friction — no forms.</div>
+      </div>
+    </div>
+    <div class="algo-step">
+      <div class="algo-num">2</div>
+      <div class="algo-content">
+        <div class="algo-title">Email + Mobile Sweep</div>
+        <div class="algo-desc">Extracts from loyalty emails, bookings, e-statements, OTPs, app notifications. Users only share email + mobile — no netbanking access.</div>
+      </div>
+    </div>
+    <div class="algo-step">
+      <div class="algo-num">3</div>
+      <div class="algo-content">
+        <div class="algo-title">Gmail OAuth</div>
+        <div class="algo-desc">Third option. Full inbox sweep for travel-related content. Card details protected by APEX Shield.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S23 -->
+  <div class="section" id="s23">
+    <div class="section-header">
+      <div class="section-number">§ 23</div>
+      <div class="section-title">Ecosystem Flywheel</div>
+      <div class="section-meta">Why the network grows by itself once it starts</div>
+    </div>
+    <div class="highlight-box">
+      More users → more spend data → better recommendations → more redemptions → more partner value → more card issuers want in → better earn rates for users → more users. The flywheel compounds. APEX doesn't need to buy growth — the network creates it.
+    </div>
+  </div>
+
+  <!-- S24 -->
+  <div class="section" id="s24">
+    <div class="section-header">
+      <div class="section-number">§ 24</div>
+      <div class="section-title">Trust & Security Architecture</div>
+      <div class="section-meta">APEX Shield — Zero-storage CVV/PIN policy</div>
+    </div>
+    <div class="trip-grid">
+      <div class="trip-card"><div class="trip-route">APEX Shield</div><div class="trip-airline">Dynamic card numbers — never expose real PAN</div></div>
+      <div class="trip-card"><div class="trip-route">Biometric Approval</div><div class="trip-airline">Face/fingerprint for every high-value action</div></div>
+      <div class="trip-card"><div class="trip-route">Location-Aware Blocking</div><div class="trip-airline">Transaction blocked if location doesn't match</div></div>
+      <div class="trip-card"><div class="trip-route">Trust Dashboard</div><div class="trip-airline">User sees every data access event in real time</div></div>
+    </div>
+  </div>
+
+  <!-- S25 -->
+  <div class="section" id="s25">
+    <div class="section-header">
+      <div class="section-number">§ 25</div>
+      <div class="section-title">Revenue Architecture</div>
+      <div class="section-meta">Hard-coded user-first default — revenue from partners, not friction</div>
+    </div>
+    <div class="highlight-box gold">
+      <strong style="color:var(--text)">The spine:</strong> Revenue comes from partners and infrastructure — never from user friction. APEX makes money when users get more value, not less.
+    </div>
+    <p>Revenue streams: Partner interchange share, premium tier subscriptions, card issuer data partnerships, white-label intelligence API, affiliate redemption commissions.</p>
+  </div>
+
+  <!-- S26 -->
+  <div class="section" id="s26">
+    <div class="section-header">
+      <div class="section-number">§ 26</div>
+      <div class="section-title">Zero-Knowledge & Compliance</div>
+      <div class="section-meta">Regulatory-light, security-heavy</div>
+    </div>
+    <p>APEX positioned as travel intelligence adviser, not a bank or card issuer. BSA/FinCEN/AML positioning for US operations. APEX never holds funds, never issues credit, never stores CVV/PIN. Compliance posture: adviser layer, not financial institution.</p>
+  </div>
+
+  <!-- S27 -->
+  <div class="section" id="s27">
+    <div class="section-header">
+      <div class="section-number">§ 27</div>
+      <div class="section-title">AI Intelligence Engine</div>
+      <div class="section-meta">APEX AI thinks three moves ahead</div>
+    </div>
+    <div class="highlight-box">
+      APEX AI is proactive optimisation — not just display. It surfaces the right card before the user swipes, warns about expiry before points disappear, and identifies the earn path to a dream trip before the user even asks.
+    </div>
+    <div class="algo-step">
+      <div class="algo-num">→</div>
+      <div class="algo-content">
+        <div class="algo-title">Pre-Spend Intelligence</div>
+        <div class="algo-desc">"Use your HDFC Diners Black here — 5x points on dining vs 1x on your Axis."</div>
+      </div>
+    </div>
+    <div class="algo-step">
+      <div class="algo-num">→</div>
+      <div class="algo-content">
+        <div class="algo-title">Expiry Prevention</div>
+        <div class="algo-desc">"5,647 HDFC points expire in 30 days. Redeem via SmartBuy now."</div>
+      </div>
+    </div>
+    <div class="algo-step">
+      <div class="algo-num">→</div>
+      <div class="algo-content">
+        <div class="algo-title">Dream Earn Path</div>
+        <div class="algo-desc">"You need 18k more Skywards miles for Emirates Business. Here's how to get there in 6 months."</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S29 -->
+  <div class="section" id="s29">
+    <div class="section-header">
+      <div class="section-number">§ 29</div>
+      <div class="section-title">Dream Trip Intelligence Library</div>
+      <div class="section-meta">Locked Mar 10, 2026 — SS + Friday</div>
+    </div>
+
+    <h3>The Transformation</h3>
+    <div class="transform-box">
+      <div class="transform-old">
+        <div class="transform-label">Old</div>
+        <div class="transform-value">142,000 miles</div>
+      </div>
+      <div class="transform-arrow">→</div>
+      <div class="transform-new">
+        <div class="transform-label">APEX</div>
+        <div class="transform-value">Business Class<br>Mumbai → London<br><span style="color:var(--gold);font-size:13px">Emirates · ₹4L value</span></div>
+      </div>
+    </div>
+
+    <p>Points are invisible. Experiences are real. APEX makes travel wealth tangible by converting balances into named, aspirational objects anchored to real cash value.</p>
+
+    <h3>Launch Set — Flights</h3>
+    <div class="trip-grid">
+      <div class="trip-card">
+        <div class="trip-route">Dubai → London</div>
+        <div class="trip-airline">Emirates Business Class</div>
+        <div class="trip-points">120k–140k Skywards miles</div>
+        <div class="trip-value">₹3L–₹5L value</div>
+      </div>
+      <div class="trip-card">
+        <div class="trip-route">Doha → Paris</div>
+        <div class="trip-airline">Qatar Airways Qsuite</div>
+        <div class="trip-points">70k–85k Avios</div>
+        <div class="trip-value">₹2L–₹4L value</div>
+      </div>
+      <div class="trip-card">
+        <div class="trip-route">Singapore → Tokyo</div>
+        <div class="trip-airline">Singapore Airlines Business</div>
+        <div class="trip-points">65k KrisFlyer miles</div>
+        <div class="trip-value">₹2L+ value</div>
+      </div>
+      <div class="trip-card">
+        <div class="trip-route">Tokyo → New York</div>
+        <div class="trip-airline">ANA Business Class</div>
+        <div class="trip-points">75k–90k miles</div>
+        <div class="trip-value">₹4L+ value</div>
+      </div>
+      <div class="trip-card">
+        <div class="trip-route">Frankfurt → New York</div>
+        <div class="trip-airline">Lufthansa First Class</div>
+        <div class="trip-points">100k–120k miles</div>
+        <div class="trip-value">₹6L+ value · FCT access</div>
+      </div>
+    </div>
+
+    <h3>Launch Set — Hotels</h3>
+    <div class="trip-grid">
+      <div class="trip-card">
+        <div class="trip-route">Park Hyatt Maldives</div>
+        <div class="trip-airline">Hyatt · Best global value</div>
+        <div class="trip-points">35k–45k Hyatt points</div>
+        <div class="trip-value">₹1L+/night</div>
+      </div>
+      <div class="trip-card">
+        <div class="trip-route">St. Regis Maldives</div>
+        <div class="trip-airline">Marriott Bonvoy</div>
+        <div class="trip-points">80k–120k Bonvoy points</div>
+        <div class="trip-value">₹2L/night</div>
+      </div>
+      <div class="trip-card">
+        <div class="trip-route">Waldorf Astoria Maldives</div>
+        <div class="trip-airline">Hilton · Peak aspirational</div>
+        <div class="trip-points">120k Hilton points</div>
+        <div class="trip-value">₹1.5L/night</div>
+      </div>
+      <div class="trip-card">
+        <div class="trip-route">Al Maha Dubai</div>
+        <div class="trip-airline">Marriott · Desert luxury</div>
+        <div class="trip-points">80k Bonvoy points</div>
+        <div class="trip-value">₹1.8L/night</div>
+      </div>
+      <div class="trip-card">
+        <div class="trip-route">Ritz-Carlton Kyoto</div>
+        <div class="trip-airline">Marriott · Top Asia</div>
+        <div class="trip-points">70k–100k Bonvoy points</div>
+        <div class="trip-value">₹1.2L/night</div>
+      </div>
+    </div>
+
+    <h3>Combined Dream Trips</h3>
+    <div class="trip-grid">
+      <div class="trip-card">
+        <div class="trip-route">🌊 Maldives Luxury Escape</div>
+        <div class="trip-airline">Qatar Qsuite + St. Regis Maldives</div>
+        <div class="trip-points">140k miles + 160k points</div>
+        <div class="trip-value">₹8L+ total value</div>
+      </div>
+      <div class="trip-card">
+        <div class="trip-route">🗼 Tokyo Luxury Week</div>
+        <div class="trip-airline">SQ Business + Park Hyatt Tokyo</div>
+        <div class="trip-points">65k miles + 30k points</div>
+        <div class="trip-value">₹5L+ total value</div>
+      </div>
+    </div>
+
+    <h3>Progress Indicator</h3>
+    <div class="progress-demo">
+      <div class="progress-trip-name">🗼 Tokyo Luxury Week</div>
+      <div class="progress-sub">Singapore Airlines Business + Park Hyatt Tokyo</div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" style="width:82%"></div>
+      </div>
+      <div class="progress-stats">
+        <span class="progress-pct">82% funded</span>
+        <span class="progress-gap">18,000 points remaining</span>
+      </div>
+    </div>
+
+    <h3>Viral Mechanic</h3>
+    <div class="viral-card">
+      <div class="big">"My points can take me to the Maldives."</div>
+      <div class="sub">Not: "I have 120,000 points." — This single reframe is the organic growth engine.<br>Users share experiences, not numbers. APEX produces the shareable moment automatically.</div>
+    </div>
+  </div>
+
+  <!-- S29 PRD -->
+  <div class="section" id="s29prd">
+    <div class="section-header">
+      <div class="section-number">§ 29 — Engineering PRD</div>
+      <div class="section-title">Dream Trip Library — Full Spec</div>
+      <div class="section-meta">Locked Mar 10, 2026 · Mobile-First · V1 Rule-Based → V2 AI</div>
+    </div>
+
+    <h3>Dream Trip Data Model</h3>
+    <div class="schema-block">
+<span class="comment">// Dream Trip Object — internal CMS</span>
+{
+  <span class="key">title</span>:              <span class="type">string</span>,   <span class="comment">// "Maldives Luxury Escape"</span>
+  <span class="key">image</span>:              <span class="type">url</span>,      <span class="comment">// hero destination photo</span>
+  <span class="key">short_description</span>:  <span class="type">string</span>,   <span class="comment">// "Why this trip is famous" (1–2 lines)</span>
+  <span class="key">components</span>: [
+    {
+      <span class="key">type</span>:            <span class="str">"flight"</span> | <span class="str">"hotel"</span>,
+      <span class="key">product_name</span>:   <span class="type">string</span>,   <span class="comment">// "Qsuite", "Emirates Business"</span>
+      <span class="key">program</span>:        <span class="type">string</span>,   <span class="comment">// "Avios", "Skywards", "Bonvoy"</span>
+      <span class="key">points_min</span>:     <span class="type">number</span>,
+      <span class="key">points_max</span>:     <span class="type">number</span>,
+      <span class="key">cash_value_min</span>: <span class="type">number</span>,   <span class="comment">// in ₹</span>
+      <span class="key">cash_value_max</span>: <span class="type">number</span>
+    }
+  ],
+  <span class="key">program_tags</span>:      <span class="type">string[]</span>, <span class="comment">// ["Avios","Skywards","KrisFlyer","Bonvoy","Hyatt","Hilton"]</span>
+  <span class="key">bucket_tags</span>:       <span class="type">string[]</span>, <span class="comment">// ["ME3","StarAlliance","Oneworld","Hyatt","Marriott"]</span>
+  <span class="key">trip_value_min</span>:    <span class="type">number</span>,   <span class="comment">// conservative total trip ₹ value</span>
+  <span class="key">trip_value_max</span>:    <span class="type">number</span>,
+  <span class="key">eligibility_rules</span>: <span class="type">object</span>   <span class="comment">// which buckets qualify + min thresholds</span>
+}
+    </div>
+
+    <h3>Normalisation Layer</h3>
+    <div class="highlight-box">
+      Conservative value-per-point baselines. Updated quarterly. Use bands — never exact promises.
+      <br><br>
+      · Hyatt → 3–4¢/point (premium resorts)<br>
+      · Emirates Skywards, Qatar Avios → 3–5₹-equivalent/mile (long-haul business vs cash)<br>
+      · KrisFlyer → 2–3¢/mile (SQ premium cabin)<br>
+      · Bonvoy → 0.8–1.2¢/point (luxury resorts, conservative)<br>
+      · Hilton → 0.5–0.8¢/point<br>
+      · Club Vistara → 1.5–2¢/mile (domestic India premium)
+    </div>
+
+    <h3>V1 Matching Algorithm — Rule-Based</h3>
+    <div class="algo-step">
+      <div class="algo-num">1</div>
+      <div class="algo-content">
+        <div class="algo-title">Bucket Mapping</div>
+        <div class="algo-desc">Map user balances → typed airline buckets (ME3, Star Alliance, Oneworld, India domestic) + hotel buckets (Hyatt, Marriott, Hilton).</div>
+      </div>
+    </div>
+    <div class="algo-step">
+      <div class="algo-num">2</div>
+      <div class="algo-content">
+        <div class="algo-title">Eligibility Scan</div>
+        <div class="algo-desc">For each Dream Trip, check which program buckets qualify. Flag eligible if user holds points in any qualifying bucket.</div>
+      </div>
+    </div>
+    <div class="algo-step">
+      <div class="algo-num">3</div>
+      <div class="algo-content">
+        <div class="algo-title">% Funded Calculation</div>
+        <div class="algo-desc">user_balance ÷ trip_minimum_threshold = funded_pct. Only surface trips where funded_pct ≥ 30%. Avoid impossible dreams.</div>
+      </div>
+    </div>
+    <div class="algo-step">
+      <div class="algo-num">4</div>
+      <div class="algo-content">
+        <div class="algo-title">Sort & Serve</div>
+        <div class="algo-desc">Sort by funded_pct descending. User sees nearest achievable trips first. Home rail: top 3–5 results.</div>
+      </div>
+    </div>
+
+    <h3>V2 AI Engine — Phase 2</h3>
+    <div class="highlight-box">
+      User signals preference (Japan, Europe, Maldives) → APEX scans live balances + signals → matches best redemption + gap-to-unlock → outputs earn path.<br><br>
+      <strong style="color:var(--text)">Example:</strong> "You're 18k miles from Tokyo Business Class — spend ₹2L more on your Axis Vistara this month to get there."
+    </div>
+
+    <h3>Three Primary Mobile Screens</h3>
+    <div class="screens-grid">
+      <div class="screen-card">
+        <div class="screen-num">Screen 1</div>
+        <div class="screen-name">Home — Travel Wealth</div>
+        <div class="screen-item">Hero: "Your points unlock: BOM→LHR Business"</div>
+        <div class="screen-item">Cash value displayed prominently</div>
+        <div class="screen-item">Rail: 3–5 trips sorted by % funded</div>
+        <div class="screen-item">% funded ring on each card</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-num">Screen 2</div>
+        <div class="screen-name">Dream Trip Detail</div>
+        <div class="screen-item">Hero trip photo + name</div>
+        <div class="screen-item">82% funded ring (animated)</div>
+        <div class="screen-item">Gap + recommended earn path</div>
+        <div class="screen-item">Flight block + Hotel block</div>
+        <div class="screen-item">Why this trip is famous (2 lines)</div>
+      </div>
+      <div class="screen-card">
+        <div class="screen-num">Screen 3</div>
+        <div class="screen-name">Points Value View</div>
+        <div class="screen-item">3–7 concrete redemption options</div>
+        <div class="screen-item">"Business Class to Paris"</div>
+        <div class="screen-item">"Uses ~42% of your balance"</div>
+        <div class="screen-item">Cash range per option</div>
+        <div class="screen-item">Tappable → Trip Detail</div>
+      </div>
+    </div>
+
+    <h3>Funded UI States</h3>
+    <div class="states-row">
+      <div class="state-card">
+        <div class="state-pct" style="color:var(--muted)">0–29%</div>
+        <div class="state-label">Hidden</div>
+        <div class="state-dot" style="background:var(--muted)"></div>
+      </div>
+      <div class="state-card">
+        <div class="state-pct" style="color:var(--gold)">30–79%</div>
+        <div class="state-label">Getting Close</div>
+        <div class="state-dot" style="background:var(--gold)"></div>
+      </div>
+      <div class="state-card">
+        <div class="state-pct" style="color:var(--green)">80–99%</div>
+        <div class="state-label">Almost There</div>
+        <div class="state-dot" style="background:var(--green)"></div>
+      </div>
+      <div class="state-card">
+        <div class="state-pct" style="color:var(--accent)">100%</div>
+        <div class="state-label">Unlock Now</div>
+        <div class="state-dot" style="background:var(--accent)"></div>
+      </div>
+    </div>
+    <p style="font-size:13px">100% state generates shareable card — same viral mechanic as APEX Audit. User shares the dream, not the number.</p>
+
+    <h3>Dream Trip CMS — Operational Model</h3>
+    <div class="highlight-box green">
+      · Use bands and examples — never exact promises<br>
+      · Each Dream Trip editable without shipping an app update<br>
+      · Points bands reviewed quarterly as award charts change<br>
+      · Cash value bands: conservative 12-month public median (Kayak/Google Flights)<br>
+      · Launch: 15 trips → scale to 50+ by end of year
+    </div>
+  </div>
+
+  <!-- S30 placeholder -->
+  <div class="section" id="s30">
+    <div class="section-header">
+      <div class="section-number">§ 30</div>
+      <div class="section-title">Travel Wealth Score</div>
+      <div class="section-meta">Coming — SS + Friday, 2026</div>
+    </div>
+    <div class="highlight-box">
+      A single number that ranks a traveler's global travel power — like a credit score, but for travel rewards. Instantly tells you where you stand, what it takes to move up, and who you can fly with tonight.<br><br>
+      <strong style="color:var(--text)">Working title:</strong> APEX Score. Range: 0–1000. Composite of: total portfolio ₹ value, programme diversity, expiry risk, redemption velocity, earn trajectory.<br><br>
+      <em style="color:var(--muted)">Full spec incoming.</em>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  function scrollTo(id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // update active nav
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      event.target.closest('.nav-item').classList.add('active');
+    }
+    if (window.innerWidth <= 768) toggleSidebar(false);
+  }
+
+  function toggleSidebar(force) {
+    const sb = document.getElementById('sidebar');
+    const ov = document.getElementById('overlay');
+    const isOpen = sb.classList.contains('open');
+    const shouldOpen = force !== undefined ? force : !isOpen;
+    sb.classList.toggle('open', shouldOpen);
+    ov.classList.toggle('show', shouldOpen);
+  }
+
+  // Scroll spy
+  const sections = ['overview','toc','s1','s16','s21','s22','s23','s24','s25','s26','s27','s29','s29prd','s30'];
+  const navItems = document.querySelectorAll('.nav-item');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && window.scrollY >= el.offsetTop - 120) current = id;
+    });
+    navItems.forEach(item => {
+      item.classList.remove('active');
+      if (item.getAttribute('onclick') && item.getAttribute('onclick').includes(`'${current}'`)) {
+        item.classList.add('active');
+      }
+    });
+  });
+</script>
+</body>
+</html>
